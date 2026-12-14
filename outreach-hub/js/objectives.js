@@ -39,7 +39,7 @@ function renderObjectives(objectives, keyResults) {
   if (!objectives.length) {
     const row = tableBody.insertRow();
     const cell = row.insertCell();
-    cell.colSpan = 3;
+    cell.colSpan = 4;
     cell.textContent = 'No objectives found.';
     return;
   }
@@ -60,7 +60,7 @@ function renderObjectives(objectives, keyResults) {
       const objectiveCell = row.insertCell();
       objectiveCell.textContent = objective.Objective;
       const noResultsCell = row.insertCell();
-      noResultsCell.colSpan = 2;
+      noResultsCell.colSpan = 3;
       noResultsCell.textContent = 'No key results found for this objective.';
       continue;
     }
@@ -96,14 +96,21 @@ function renderObjectives(objectives, keyResults) {
       const saveStatus = document.createElement('span');
       saveStatus.ariaLive = 'polite';
 
-      saveButton.onclick = () => {
-        updateKeyResult(result, progressBox, saveButton, saveStatus);
-      };
+      const notesCell = row.insertCell();
+      const notesInput = document.createElement('textarea');
+      notesInput.value = typeof result.Notes === 'string' ? result.Notes : '';
+      notesInput.rows = 3;
+      notesInput.ariaLabel = `Notes for ${result.Result}`;
+      notesInput.classList.add('notes-column');
+
+      saveButton.onclick = () =>
+        updateKeyResult(result, progressBox, notesInput, saveButton, saveStatus);
 
       const progressUnit = document.createElement('span');
       progressUnit.textContent = '% ';
 
       progressCell.append(progressBox, progressUnit, saveButton, saveStatus);
+      notesCell.append(notesInput);
     });
   }
 }
@@ -114,7 +121,7 @@ function progressColour(progress) {
   return 'red';
 }
 
-async function updateKeyResult(keyResult, progressInput, saveButton, saveStatus) {
+async function updateKeyResult(keyResult, progressInput, notesInput, saveButton, saveStatus) {
   if (!progressInput.value || !progressInput.checkValidity()) {
     progressInput.reportValidity();
     return;
@@ -132,7 +139,8 @@ async function updateKeyResult(keyResult, progressInput, saveButton, saveStatus)
         id: keyResult.id,
         ObjectiveID: keyResult.ObjectiveID,
         Progress: Number(progressInput.value),
-        Result: keyResult.Result
+        Result: keyResult.Result,
+        Notes: notesInput.value
       })
     });
     if (!response.ok) {
@@ -140,7 +148,9 @@ async function updateKeyResult(keyResult, progressInput, saveButton, saveStatus)
     }
     const updatedKeyResult = await response.json();
     keyResult.Progress = updatedKeyResult.Progress;
+    keyResult.Notes = typeof updatedKeyResult.Notes === 'string' ? updatedKeyResult.Notes : notesInput.value;
     progressInput.value = String(updatedKeyResult.Progress);
+    notesInput.value = keyResult.Notes;
     saveButton.textContent = 'Saved';
   } catch (err) {
     console.error(err);

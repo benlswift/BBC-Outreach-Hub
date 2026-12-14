@@ -77,7 +77,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   background: #ffffff;
-  border-radius: 12px;
+  border-radius: 0;
   overflow: hidden;
   box-shadow: 0 8px 22px rgba(13, 44, 77, 0.12);
 }

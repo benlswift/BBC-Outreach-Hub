@@ -37,11 +37,12 @@ export const handler = async (event: { httpMethod?: string; body?: string | null
   if (typeof input.ObjectiveID !== 'string' || !input.ObjectiveID.trim() ||
       typeof input.Progress !== 'number' || !Number.isFinite(input.Progress) ||
       input.Progress < 0 || input.Progress > 100 ||
-      typeof input.Result !== 'string' || !input.Result.trim()) {
+      typeof input.Result !== 'string' || !input.Result.trim() ||
+      (input.Notes !== undefined && typeof input.Notes !== 'string')) {
     return {
       statusCode: 400,
       headers,
-      body: JSON.stringify({ message: 'ObjectiveID, Progress (0-100), and Result are required' }),
+      body: JSON.stringify({ message: 'ObjectiveID, Progress (0-100), and Result are required; Notes must be a string when provided' }),
     };
   }
 
@@ -50,24 +51,33 @@ export const handler = async (event: { httpMethod?: string; body?: string | null
     ObjectiveID: input.ObjectiveID,
     Progress: input.Progress,
     Result: input.Result,
+    ...(input.Notes !== undefined ? { Notes: input.Notes } : {}),
   };
+  const expressionAttributeNames: Record<string, string> = {
+    '#objectiveID': 'ObjectiveID',
+    '#progress': 'Progress',
+    '#result': 'Result',
+  };
+  const expressionAttributeValues: Record<string, unknown> = {
+    ':objectiveID': item.ObjectiveID,
+    ':progress': item.Progress,
+    ':result': item.Result,
+  };
+  let updateExpression = 'SET #objectiveID = :objectiveID, #progress = :progress, #result = :result';
+  if (input.Notes !== undefined) {
+    expressionAttributeNames['#notes'] = 'Notes';
+    expressionAttributeValues[':notes'] = input.Notes;
+    updateExpression += ', #notes = :notes';
+  }
 
   try {
     const result = await client.send(new UpdateCommand({
       TableName: tableName,
       Key: { id: item.id },
       ConditionExpression: 'attribute_exists(id)',
-      UpdateExpression: 'SET #objectiveID = :objectiveID, #progress = :progress, #result = :result',
-      ExpressionAttributeNames: {
-        '#objectiveID': 'ObjectiveID',
-        '#progress': 'Progress',
-        '#result': 'Result',
-      },
-      ExpressionAttributeValues: {
-        ':objectiveID': item.ObjectiveID,
-        ':progress': item.Progress,
-        ':result': item.Result,
-      },
+      UpdateExpression: updateExpression,
+      ExpressionAttributeNames: expressionAttributeNames,
+      ExpressionAttributeValues: expressionAttributeValues,
       ReturnValues: 'ALL_NEW',
     }));
     return { statusCode: 200, headers, body: JSON.stringify(result.Attributes ?? item) };

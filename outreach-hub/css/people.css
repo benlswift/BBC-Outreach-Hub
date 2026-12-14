@@ -63,7 +63,7 @@ body {
 }
 
 .content-wrap {
-  max-width: 980px;
+  max-width: 1200px;
   margin: 2rem auto;
   padding: 0 1rem;
 }
@@ -92,7 +92,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   background: #ffffff;
-  border-radius: 12px;
+  border-radius: 0;
   overflow: hidden;
   box-shadow: 0 8px 22px rgba(13, 44, 77, 0.12);
 }
@@ -103,6 +103,22 @@ table {
 
 .okr-table-wrap table {
   min-width: 640px;
+}
+
+.okr-table-wrap textarea {
+  width: 100%;
+  min-width: 180px;
+  padding: 0.6rem;
+  border: 1px solid #e2ebf8;
+  border-radius: 2px;
+  font: inherit;
+  resize: vertical;
+}
+
+.okr-table-wrap .notes-column {
+  width: 33%;
+  padding: 3rem;
+  border-radius: 2px;
 }
 
 thead th {
