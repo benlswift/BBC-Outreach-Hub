@@ -147,8 +147,7 @@ async function updateKeyResult(keyResult, progressInput, notesInput, saveButton,
       throw new Error(`Request failed: ${response.status}`);
     }
     const updatedKeyResult = await response.json();
-    keyResult.Progress = updatedKeyResult.Progress;
-    keyResult.Notes = typeof updatedKeyResult.Notes === 'string' ? updatedKeyResult.Notes : notesInput.value;
+    progressInput.style.borderColor = progressColour(updatedKeyResult.Progress);
     progressInput.value = String(updatedKeyResult.Progress);
     notesInput.value = keyResult.Notes;
     saveButton.textContent = 'Saved';
