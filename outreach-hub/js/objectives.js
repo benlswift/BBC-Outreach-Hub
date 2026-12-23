@@ -20,6 +20,13 @@ async function fetchObjectives() {
   }
 }
 
+const progressBoxProps = {
+  min:  0,
+  max: 100,
+  step: 1,
+  type: 'number'
+}
+
 async function fetchKeyResults() {
   const response = await fetch(window.GET_KEY_RESULTS_API_URL);
   if (!response.ok) {
@@ -81,10 +88,7 @@ function renderObjectives(objectives, keyResults) {
         : 0;
 
       const progressBox = document.createElement('input');
-      progressBox.type = 'number';
-      progressBox.min = '0';
-      progressBox.max = '100';
-      progressBox.step = '1';
+      Object.assign(progressBox, progressBoxProps);
       progressBox.value = String(progress);
       progressBox.ariaLabel = `Progress for ${result.Result}`;
       progressBox.style.borderColor = progressColour(progress);
@@ -104,12 +108,15 @@ function renderObjectives(objectives, keyResults) {
       notesInput.classList.add('notes-column');
 
       saveButton.onclick = () =>
-        updateKeyResult(result, progressBox, notesInput, saveButton, saveStatus);
+        updateKeyResult(result, progressBox, notesInput, saveButton, saveStatus, trafficLight);
 
       const progressUnit = document.createElement('span');
       progressUnit.textContent = '% ';
 
-      progressCell.append(progressBox, progressUnit, saveButton, saveStatus);
+      const trafficLight = document.createElement('span');
+      setTrafficLight(trafficLight, progress);
+
+      progressCell.append(trafficLight, progressBox, progressUnit, saveButton, saveStatus);
       notesCell.append(notesInput);
     });
   }
@@ -121,7 +128,15 @@ function progressColour(progress) {
   return 'red';
 }
 
-async function updateKeyResult(keyResult, progressInput, notesInput, saveButton, saveStatus) {
+function setTrafficLight(element, progress) {
+  const colour = progressColour(progress);
+  const labels = { green: 'On track', orange: 'In progress', red: 'Off track' };
+  element.className = `traffic-light traffic-light--${colour}`;
+  element.title = labels[colour];
+  element.setAttribute('aria-label', `Status: ${labels[colour]}`);
+}
+
+async function updateKeyResult(keyResult, progressInput, notesInput, saveButton, saveStatus, trafficLight) {
   if (!progressInput.value || !progressInput.checkValidity()) {
     progressInput.reportValidity();
     return;
@@ -147,9 +162,12 @@ async function updateKeyResult(keyResult, progressInput, notesInput, saveButton,
       throw new Error(`Request failed: ${response.status}`);
     }
     const updatedKeyResult = await response.json();
-    progressInput.style.borderColor = progressColour(updatedKeyResult.Progress);
     progressInput.value = String(updatedKeyResult.Progress);
-    notesInput.value = keyResult.Notes;
+    if (trafficLight) setTrafficLight(trafficLight, updatedKeyResult.Progress);
+    const savedNotes = typeof updatedKeyResult.Notes === 'string' ? updatedKeyResult.Notes : '';
+    notesInput.value = savedNotes;
+    keyResult.Notes = savedNotes;
+    keyResult.Progress = updatedKeyResult.Progress;
     saveButton.textContent = 'Saved';
   } catch (err) {
     console.error(err);

@@ -51,7 +51,7 @@ export const handler = async (event: { httpMethod?: string; body?: string | null
     ObjectiveID: input.ObjectiveID,
     Progress: input.Progress,
     Result: input.Result,
-    ...(input.Notes !== undefined ? { Notes: input.Notes } : {}),
+    ...(input.Notes !== undefined ? { Notes: input.Notes } : { Notes: '' }),
   };
   const expressionAttributeNames: Record<string, string> = {
     '#objectiveID': 'ObjectiveID',

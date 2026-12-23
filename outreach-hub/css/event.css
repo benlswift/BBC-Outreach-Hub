@@ -94,7 +94,8 @@ body {
   padding-left: 1.25rem;
 }
 
-.event-hero #event-name {
+.event-hero #event-name,
+.event-hero input#champion-name {
   box-sizing: border-box;
   display: block;
   width: 100%;
@@ -111,7 +112,8 @@ body {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.event-hero #event-name:focus {
+.event-hero #event-name:focus,
+.event-hero input#champion-name:focus {
   outline: none;
   border-color: #0f4c81;
   box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.16);
@@ -214,7 +216,8 @@ body {
     font-size: 2rem;
   }
 
-  .event-hero #event-name {
+  .event-hero #event-name,
+  .event-hero input#champion-name {
     font-size: 2rem;
   }
 }
