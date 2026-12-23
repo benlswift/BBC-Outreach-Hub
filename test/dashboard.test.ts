@@ -13,23 +13,35 @@ class Element {
 }
 
 const source = readFileSync(join(__dirname, '../outreach-hub/js/dashboard.js'), 'utf8');
+const instrumentedSource = source.replace(
+  /^(loadEvents|loadCount|countThisYear|championsEngaged|objectivesAchieved)\((.*)\);$/gm,
+  'pending.push($1($2));'
+);
 
 async function load(data: Record<string, unknown>, failed: string[] = []) {
   const elements: Record<string, Element> = {
     'event-count': new Element(),
     'next-events': new Element(),
     'champion-count': new Element(),
-    'objective-count': new Element()
+    'objective-count': new Element(),
+    'event-count-year': new Element(),
+    'champion-count-year': new Element(),
+    'objective-count-year': new Element()
   };
   const errors = jest.fn();
-  await runInNewContext(`${source}\nPromise.all([loadEvents(), loadCount('/champions', 'champion-count'), loadCount('/objectives', 'objective-count')]);`, {
+  await runInNewContext(`const pending = [];\n${instrumentedSource}\nPromise.allSettled(pending);`, {
     Date,
     console: { error: errors },
-    window: { OUTREACH_API_URL: '/events', OUTREACH_CHAMPIONS_API_URL: '/champions', GET_OBJECTIVES_API_URL: '/objectives' },
+    window: {
+      OUTREACH_API_URL: '/events',
+      OUTREACH_CHAMPIONS_API_URL: '/champions',
+      GET_OBJECTIVES_API_URL: '/objectives',
+      GET_KEY_RESULTS_API_URL: '/key-results'
+    },
     fetch: async (url: string) => ({
       ok: !failed.includes(url),
       status: 500,
-      json: async () => data[url]
+      json: async () => url in data ? data[url] : []
     }),
     document: {
       getElementById: (id: string) => elements[id],
@@ -83,4 +95,55 @@ test('reports invalid event dates instead of displaying a misleading count', asy
   });
   expect(elements['event-count'].textContent).toBe('Unable to load.');
   expect(elements['next-events'].textContent).toBe('Unable to load upcoming events.');
+  expect(elements['champion-count-year'].textContent).toBe('Unable to load.');
+});
+
+test('counts distinct champions on events held this year, including today but not future events', async () => {
+  const { elements } = await load({
+    '/events': [
+      { Date: '2026-01-02', People: ['a', 'b', 'c'] },
+      { Date: '2026-10-16', People: ['a', 'd'] },
+      { Date: '2026-04-01' },
+      { Date: '2025-12-30', People: ['old'] },
+      { Date: '2026-10-17', People: ['future'] }
+    ]
+  });
+  expect(elements['champion-count-year'].textContent).toBe('4');
+  expect(elements['event-count-year'].textContent).toBe('4');
+});
+
+test.each([
+  { Date: '2026-02-30', People: ['a'] },
+  { Date: '2026-04-01', People: 'a' },
+  { Date: '2026-04-01', People: [''] }
+])('reports invalid data in the champions engaged count', async event => {
+  const { elements, errors } = await load({ '/events': [event] });
+  expect(elements['champion-count-year'].textContent).toBe('Unable to load.');
+  expect(errors).toHaveBeenCalled();
+});
+
+test('counts objectives only when all their key results have at least 75% progress', async () => {
+  const { elements } = await load({
+    '/key-results': [
+      { ObjectiveID: 'a', Progress: 75 },
+      { ObjectiveID: 'a', Progress: 100 },
+      { ObjectiveID: 'b', Progress: 100 },
+      { ObjectiveID: 'b', Progress: 74 },
+      { ObjectiveID: 'c', Progress: 80 }
+    ]
+  });
+  expect(elements['objective-count-year'].textContent).toBe('2');
+});
+
+test('shows zero when there are no events or key results', async () => {
+  const { elements } = await load({});
+  expect(elements['event-count-year'].textContent).toBe('0');
+  expect(elements['champion-count-year'].textContent).toBe('0');
+  expect(elements['objective-count-year'].textContent).toBe('0');
+});
+
+test('shows an error when key results cannot be loaded', async () => {
+  const { elements, errors } = await load({}, ['/key-results']);
+  expect(elements['objective-count-year'].textContent).toBe('Unable to load.');
+  expect(errors).toHaveBeenCalled();
 });

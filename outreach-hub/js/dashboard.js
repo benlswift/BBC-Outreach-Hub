@@ -73,22 +73,18 @@ async function championsEngaged(url, elementId) {
 }
 
 async function objectivesAchieved(url, elementId) {
-// count++ if an OKR has all green key results
-
-// get key result
-// for each objective ID
-// if all item.Progress >= 75, add to count
-
-  const results = await fetchList(url);
-  const objectiveIds = new Set(results.map(result => result.ObjectiveID));
-  const element = document.getElementById(elementId);
-  const count = [...objectiveIds].filter(id => {
-    const matchingResults = results.filter(result => result.ObjectiveID === id);
-    return matchingResults.every(result => result.Progress >= 75);
-  }).length;
-
-  element.textContent = String(count);
-
+  try {
+    const results = await fetchList(url);
+    const objectiveIds = new Set(results.map(result => result.ObjectiveID));
+    const count = [...objectiveIds].filter(id => {
+      const matchingResults = results.filter(result => result.ObjectiveID === id);
+      return matchingResults.every(result => result.Progress >= 75);
+    }).length;
+    document.getElementById(elementId).textContent = String(count);
+  } catch (error) {
+    console.error(error);
+    document.getElementById(elementId).textContent = 'Unable to load.';
+  }
 }
 
 async function loadEvents() {

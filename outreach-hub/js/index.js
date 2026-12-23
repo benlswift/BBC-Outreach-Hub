@@ -157,8 +157,7 @@ async function filterEvents() {
   const tableRows = document.querySelectorAll('table tbody tr');
   tableRows.forEach(row => {
     const cells = Array.from(row.cells);
-    const matches = cells.some(cell => cell.textContent.toLowerCase().includes(filterText));
-    row.style.display = matches ? '' : 'none';
+    const matches = cells.slice(0, 2).some(cell => cell.textContent.toLowerCase().includes(filterText));    row.style.display = matches ? '' : 'none';
   });
 }
 
