@@ -1,0 +1,41 @@
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: rgb(238, 238, 238);
+  color: #000;
+}
+
+.content-wrap {
+  max-width: 980px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.summary section,
+.upcoming {
+  background: #fff;
+  padding: 1rem;
+}
+
+.summary h3,
+.upcoming h2 {
+  margin-top: 0;
+}
+
+.summary p {
+  font-size: 1.5rem;
+}
+
+.upcoming {
+  margin-top: 1rem;
+}
+
+.upcoming li {
+  margin-bottom: 0.5rem;
+}

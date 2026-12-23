@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | BBC Outreach Hub</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/fonts.css">
+</head>
+
+<body>
+  <outreach-menu-bar active-page="dashboard.html" subheader="Dashboard"></outreach-menu-bar>
+
+  <main class="content-wrap">
+    <h2>Overview</h2>
+    <div class="summary">
+      <section>
+        <h3>Upcoming Events</h3>
+        <p id="event-count" aria-live="polite">Loading...</p>
+        <a href="index.html">View events</a>
+      </section>
+      <section>
+        <h3>Outreach Champions</h3>
+        <p id="champion-count" aria-live="polite">Loading...</p>
+        <a href="people.html">View champions</a>
+      </section>
+      <section>
+        <h3>Objectives</h3>
+        <p id="objective-count" aria-live="polite">Loading...</p>
+        <a href="objectives.html">View objectives</a>
+      </section>
+    </div>
+  </br>
+    <div class="summary">
+      <section>
+        <h3>Events Held This Year</h3>
+        <p id="event-count-year" aria-live="polite">Loading...</p>
+        <a href="index.html">View events</a>
+      </section>
+      <section>
+        <h3>Champions Engaged This Year</h3>
+        <p id="champion-count-year" aria-live="polite">Loading...</p>
+        <a href="people.html">View champions</a>
+      </section>
+      <section>
+        <h3>Objectives Achieved This Year</h3>
+        <p id="objective-count-year" aria-live="polite">Loading...</p>
+        <a href="objectives.html">View objectives</a>
+      </section>
+    </div>
+
+    <section class="upcoming">
+      <h2>Next events</h2>
+      <div id="next-events" aria-live="polite">Loading...</div>
+    </section>
+  </main>
+
+  <script type="module" src="components/menu-bar/menu-bar.js"></script>
+  <script src="config.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+
+</html>

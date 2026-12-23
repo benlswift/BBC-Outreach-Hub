@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 const menuItems = [
+    { label: 'Dashboard', href: 'dashboard.html' },
     { label: 'Events', href: 'index.html' },
     { label: 'Outreach Champions', href: 'people.html' },
     { label: 'Objectives', href: 'objectives.html' },

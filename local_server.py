@@ -38,7 +38,7 @@ MOCK_DATA = {
     ],
     "/api/key-results": [
         {"id": "result-1", "ObjectiveID": "objective-1",
-         "Result": "Run four student workshops", "Progress": 50,
+         "Result": "Run four student workshops", "Progress": 80,
          "Notes": "Two workshops completed."}
     ],
     "/api/resources": {"objects": []},

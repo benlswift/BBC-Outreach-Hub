@@ -152,6 +152,16 @@ async function removeOutreachEvent(id, cell) {
   }
 }
 
+async function filterEvents() {
+  filterText = document.getElementById('filter-input').value.toLowerCase();
+  const tableRows = document.querySelectorAll('table tbody tr');
+  tableRows.forEach(row => {
+    const cells = Array.from(row.cells);
+    const matches = cells.slice(0, 2).some(cell => cell.textContent.toLowerCase().includes(filterText));    row.style.display = matches ? '' : 'none';
+  });
+}
+
 loadOutreachEvents();
 
 document.getElementById('add-event-button').addEventListener('click', addOutreachEvent);
+document.getElementById('filter-input').addEventListener('input', filterEvents);
