@@ -1,6 +1,7 @@
 *.d.ts
 !jest.config.js
 node_modules
+__pycache__/
 
 # CDK asset staging directory
 .cdk.staging

@@ -2,7 +2,7 @@
   "name": "hello_world",
   "version": "0.1.0",
   "scripts": {
-    "local": "python3 -m http.server 8000 --directory outreach-hub",
+    "local": "python3 local_server.py",
     "build": "tsc && npm run build:hub",
     "build:hub": "tsc --ignoreConfig --target ES2022 --module ES2022 --strict --skipLibCheck outreach-hub/components/menu-bar/menu-bar.ts outreach-hub/components/upload-item/upload-item.ts && npm run build:styles",
     "build:styles": "sass outreach-hub/components/menu-bar/menu-bar.module.scss outreach-hub/components/menu-bar/menu-bar.module.css --no-source-map && sass outreach-hub/components/upload-item/upload-item.scss outreach-hub/components/upload-item/upload-item.css --no-source-map",
