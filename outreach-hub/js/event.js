@@ -63,6 +63,20 @@ async function displayEventPeople(people) {
       return champion?.Name ?? championId;
     });
     peopleElement.textContent = championNames.join(', ') || 'No outreach champions assigned.';
+    peopleElement.style.cursor = 'pointer';
+    peopleElement.style.color = 'blue';
+    peopleElement.addEventListener('click', (event) => {
+      const clickedName = event.target.textContent;
+      const champion = champions.find((item) => item.Name === clickedName);
+      if (champion) {
+        try {
+          window.location.href = `champion.html?id=${champion.id}`;
+        } catch (error) {
+          console.error(error);
+          alert('Unable to navigate to person.');
+        }
+      }
+    });
   } catch (error) {
     console.error(error);
     peopleElement.textContent = 'Failed to load people.';
@@ -112,7 +126,6 @@ async function updateForm(eventID) {
     return champion?.Name ?? championId;
   }).join(', ');
   peopleElement.replaceWith(peopleInput);
-
   const button = document.getElementById('update-event-button');
   button.textContent = 'Save Event';
   button.onclick = () => updateEvent(eventID);
