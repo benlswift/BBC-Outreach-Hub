@@ -46,7 +46,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
 
     const getEventResourcesLambda = new NodejsFunction(this, 'getEventResourcesLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/getEventResources/index.ts'),
       environment: {
@@ -61,7 +61,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
 
     const addEventResourceLambda = new NodejsFunction(this, 'AddEventResourceLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/addEventResource/index.ts'),
       environment: {
@@ -78,7 +78,7 @@ export class BBCOutreachHub extends cdk.Stack {
     new cdk.CfnOutput(this, 'AddEventResourceApiUrl', { value: addEventResourceApi.url });
 
     const helloLambda = new NodejsFunction(this, 'HelloLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/index.ts'),
     });
@@ -102,7 +102,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
 
     const getOutreachEventsLambda = new NodejsFunction(this, 'GetOutreachEventsLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/getOutreachEvents/index.ts'),
       environment: {
@@ -123,7 +123,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
 
     const getOutreachChampionsLambda = new NodejsFunction(this, 'GetOutreachChampionsLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/getOutreachChampions/index.ts'),
       environment: {
@@ -138,7 +138,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
 
     const addOutreachEventLambda = new NodejsFunction(this, 'AddOutreachEventLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/addOutreachEvent/index.ts'),
       environment: {
@@ -155,7 +155,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
 
     const addOutreachChampionLambda = new NodejsFunction(this, 'AddOutreachChampionLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/addOutreachChampion/index.ts'),
       environment: {
@@ -170,7 +170,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
 
     const removeOutreachEventLambda = new NodejsFunction(this, 'RemoveOutreachEventLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/removeOutreachEvent/index.ts'),
       environment: {
@@ -185,7 +185,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
 
     const updateOutreachEventLambda = new NodejsFunction(this, 'UpdateOutreachEventLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/updateOutreachEvent/index.ts'),
       environment: {
@@ -200,7 +200,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
     
      const updateOutreachChampionLambda = new NodejsFunction(this, 'UpdateOutreachChampionLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/updateOutreachChampion/index.ts'),
       environment: {
@@ -221,7 +221,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
 
     const getObjectivesLambda = new NodejsFunction(this, 'GetObjectivesLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/getObjectives/index.ts'),
       environment: {
@@ -243,7 +243,7 @@ export class BBCOutreachHub extends cdk.Stack {
     });
 
     const getKeyResultsLambda = new NodejsFunction(this, 'GetKeyResultsLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/getKeyResults/index.ts'),
       environment: {
@@ -257,7 +257,7 @@ export class BBCOutreachHub extends cdk.Stack {
     keyResultsTable.grantReadData(getKeyResultsLambda);
 
     const setKeyResultsLambda = new NodejsFunction(this, 'SetKeyResultsLambda', {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'handler',
       entry: path.join(__dirname, '../lambda/setKeyResults/index.ts'),
       environment: {

@@ -17,6 +17,61 @@ body {
   gap: 1rem;
 }
 
+.filter-date {
+  background: #fff;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.filter-date h3 {
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+.filter-date-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.filter-date-controls label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.filter-date-controls input,
+.filter-date-controls button {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #9aabba;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.filter-date-controls button {
+  padding-inline: 24px;
+  border-color: #0f4c81;
+  background: #0f4c81;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-date-controls button:hover {
+  background: #123a61;
+}
+
+.filter-date-controls input:focus-visible,
+.filter-date-controls button:focus-visible {
+  outline: 3px solid #f4c542;
+  outline-offset: 2px;
+}
+
 .summary section,
 .upcoming {
   background: #fff;
