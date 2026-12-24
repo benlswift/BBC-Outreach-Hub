@@ -23,12 +23,13 @@ async function loadCount(url, elementId) {
 
 async function countThisYear(url, elementId){
   const element = document.getElementById(elementId);
+  const startDate = getCustomDateRange()?.startDate;
+  const endDate = getCustomDateRange()?.endDate;
   try {
     const items = await fetchList(url);
-    const thisYear = new Date().getFullYear();
     const count = items.filter(item => {
       const date = new Date(item.Date);
-      return date.getFullYear() === thisYear;
+      return date >= new Date(startDate) && date <= new Date(endDate);
     }).length;
     element.textContent = String(count);
   } catch (error) {
@@ -43,6 +44,29 @@ function isValidEventDate(date) {
     new Date(date).toISOString().slice(0, 10) === date;
 }
 
+function getCustomDateRange() {
+  const startDateInput = document.getElementById('event-start-date');
+  const endDateInput = document.getElementById('event-end-date');
+  const startDate = startDateInput?.value;
+  const endDate = endDateInput?.value;
+  if (isValidEventDate(startDate) && isValidEventDate(endDate)) {
+    return { startDate, endDate };
+  }
+  return null;
+}
+
+function initializeDateRange() {
+  const today = new Date();
+  const lastYear = today.getFullYear() - 1;
+  const month = today.getMonth();
+  const day = Math.min(today.getDate(), new Date(lastYear, month + 1, 0).getDate());
+  const start = new Date(lastYear, month, day);
+  const formatDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+  document.getElementById('event-start-date').value = formatDate(start);
+  document.getElementById('event-end-date').value = formatDate(today);
+}
+
 async function championsEngaged(url, elementId) {
   const element = document.getElementById(elementId);
   try {
@@ -55,7 +79,7 @@ async function championsEngaged(url, elementId) {
       if (!isValidEventDate(event.Date)) {
         throw new Error(`Invalid date for outreach event: ${event.id}`);
       }
-      if (event.Date >= `${year}-01-01` && event.Date <= todayDate) {
+      if (event.Date >= getCustomDateRange()?.startDate && event.Date <= getCustomDateRange()?.endDate) {
         if (event.People != null && (!Array.isArray(event.People) ||
             event.People.some(id => typeof id !== 'string' || !id.trim()))) {
           throw new Error(`Invalid people for outreach event: ${event.id}`);
@@ -111,9 +135,10 @@ async function loadEvents() {
     for (const event of upcoming.slice(0, 3)) {
       const item = document.createElement('li');
       const link = document.createElement('a');
+      const date = new Date(event.Date);
       link.href = `event.html?id=${encodeURIComponent(event.id)}`;
       link.textContent = event.Name ?? 'Untitled event';
-      item.append(link, ` - ${event.Date}${event.Location ? `, ${event.Location}` : ''}`);
+      item.append(link, ` - ${date.toLocaleDateString()}${event.Location ? `, ${event.Location}` : ''}`);
       list.appendChild(item);
     }
     container.replaceChildren(list);
@@ -124,6 +149,7 @@ async function loadEvents() {
   }
 }
 
+initializeDateRange();
 loadEvents();
 loadCount(window.OUTREACH_CHAMPIONS_API_URL, 'champion-count');
 loadCount(window.GET_OBJECTIVES_API_URL, 'objective-count');
@@ -131,3 +157,14 @@ countThisYear(window.OUTREACH_API_URL, 'event-count-year');
 championsEngaged(window.OUTREACH_API_URL, 'champion-count-year');
 objectivesAchieved(window.GET_KEY_RESULTS_API_URL, 'objective-count-year');
 
+document.getElementById('apply-date-range').addEventListener('click', () => {
+  const range = getCustomDateRange();
+
+  if (!range || range.startDate > range.endDate) {
+    alert('Choose a valid date range.');
+    return;
+  }
+
+  countThisYear(window.OUTREACH_API_URL, 'event-count-year');
+  championsEngaged(window.OUTREACH_API_URL, 'champion-count-year');
+});

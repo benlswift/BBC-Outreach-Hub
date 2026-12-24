@@ -31,15 +31,26 @@
         <a href="objectives.html">View objectives</a>
       </section>
     </div>
-  </br>
+    <div class="filter-date">
+      <h3>Custom Date Range</h3>
+      <div class="filter-date-controls">
+        <label for="event-start-date">Start date
+          <input type="date" id="event-start-date">
+        </label>
+        <label for="event-end-date">End date
+          <input type="date" id="event-end-date">
+        </label>
+        <button type="button" id="apply-date-range">Apply</button>
+      </div>
+    </div>
     <div class="summary">
       <section>
-        <h3>Events Held This Year</h3>
+        <h3>Events Held</h3>
         <p id="event-count-year" aria-live="polite">Loading...</p>
         <a href="index.html">View events</a>
       </section>
       <section>
-        <h3>Champions Engaged This Year</h3>
+        <h3>Champions Engaged</h3>
         <p id="champion-count-year" aria-live="polite">Loading...</p>
         <a href="people.html">View champions</a>
       </section>
