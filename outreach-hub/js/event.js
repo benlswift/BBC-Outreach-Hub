@@ -2,6 +2,7 @@ const nameElement = document.getElementById('event-name');
 const dateElement = document.getElementById('event-date');
 const locationElement = document.getElementById('event-location');
 const peopleElement = document.getElementById('event-people');
+const notesElement = document.getElementById('event-notes');
 let eventPeople = [];
 
 function formatDate(date) {
@@ -36,6 +37,7 @@ async function loadEvent() {
     dateElement.textContent = formatDate(event.Date) ?? '';
     dateElement.dateTime = event.Date ?? '';
     locationElement.textContent = event.Location ?? '';
+    notesElement.textContent = event.Notes ?? '';
     eventPeople = event.People ?? [];
     displayEventPeople(eventPeople);
     document.title = `${event.Name ?? 'Event Details'}`;
@@ -126,6 +128,13 @@ async function updateForm(eventID) {
     return champion?.Name ?? championId;
   }).join(', ');
   peopleElement.replaceWith(peopleInput);
+
+  const notesInput = document.createElement('input');
+  notesInput.type = 'text';
+  notesInput.id = 'event-notes';
+  notesInput.value = notesElement.textContent;
+  notesElement.replaceWith(notesInput);
+
   const button = document.getElementById('update-event-button');
   button.textContent = 'Save Event';
   button.onclick = () => updateEvent(eventID);
@@ -136,6 +145,7 @@ async function updateEvent(eventID) {
   const location = document.getElementById('event-location').value;
   const date = document.getElementById('event-date').value;
   const personNames = document.getElementById('event-people').value.split(',').map((personName) => personName.trim()).filter(Boolean);
+  const notes = document.getElementById('event-notes').value;
 
   const button = document.getElementById('update-event-button');
   try {
@@ -155,7 +165,7 @@ async function updateEvent(eventID) {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ id: eventID, Name: name, Location: location, Date: date, People: people, ExpectedPeople: eventPeople })
+      body: JSON.stringify({ id: eventID, Name: name, Location: location, Date: date, People: people, ExpectedPeople: eventPeople, Notes: notes })
       
     });
     if (!response.ok) {

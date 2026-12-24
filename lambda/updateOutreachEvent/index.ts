@@ -91,6 +91,7 @@ export const handler = async (event: { httpMethod?: string; body?: string | null
     Location: input.Location,
     Date: input.Date,
     People: input.People ?? [],
+    Notes: input.Notes ?? ''
   };
 
   try {
@@ -98,12 +99,13 @@ export const handler = async (event: { httpMethod?: string; body?: string | null
       TableName: tableName,
       Key: { id: item.id },
       ConditionExpression: `attribute_exists(id) AND (#people = :expectedPeople${input.ExpectedPeople.length ? '' : ' OR attribute_not_exists(#people)'})`,
-      UpdateExpression: 'SET #name = :name, #location = :location, #date = :date, #people = :people',
+      UpdateExpression: 'SET #name = :name, #location = :location, #date = :date, #people = :people, #notes = :notes',
       ExpressionAttributeNames: {
         '#name': 'Name',
         '#location': 'Location',
         '#date': 'Date',
         '#people': 'People',
+        '#notes': 'Notes'
       },
       ExpressionAttributeValues: {
         ':name': item.Name,
@@ -111,6 +113,7 @@ export const handler = async (event: { httpMethod?: string; body?: string | null
         ':date': item.Date,
         ':people': item.People,
         ':expectedPeople': input.ExpectedPeople,
+        ':notes': item.Notes,
       },
       ReturnValuesOnConditionCheckFailure: 'ALL_OLD',
     }));
