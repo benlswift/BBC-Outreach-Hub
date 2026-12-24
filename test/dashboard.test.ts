@@ -4,12 +4,16 @@ import { runInNewContext } from 'node:vm';
 
 class Element {
   textContent = '';
+  value = '';
   href = '';
   children: (Element | string)[] = [];
+  private listeners: Record<string, () => void> = {};
 
   append(...children: (Element | string)[]) { this.children.push(...children); }
   appendChild(child: Element) { this.append(child); }
   replaceChildren(...children: Element[]) { this.children = children; }
+  addEventListener(type: string, listener: () => void) { this.listeners[type] = listener; }
+  click() { this.listeners.click?.(); }
 }
 
 const source = readFileSync(join(__dirname, '../outreach-hub/js/dashboard.js'), 'utf8');
@@ -24,13 +28,23 @@ async function load(data: Record<string, unknown>, failed: string[] = []) {
     'next-events': new Element(),
     'champion-count': new Element(),
     'objective-count': new Element(),
+    'event-start-date': new Element(),
+    'event-end-date': new Element(),
+    'apply-date-range': new Element(),
     'event-count-year': new Element(),
     'champion-count-year': new Element(),
     'objective-count-year': new Element()
   };
   const errors = jest.fn();
+  const alert = jest.fn();
+  const fetch = jest.fn(async (url: string) => ({
+    ok: !failed.includes(url),
+    status: 500,
+    json: async () => url in data ? data[url] : []
+  }));
   await runInNewContext(`const pending = [];\n${instrumentedSource}\nPromise.allSettled(pending);`, {
     Date,
+    alert,
     console: { error: errors },
     window: {
       OUTREACH_API_URL: '/events',
@@ -38,17 +52,13 @@ async function load(data: Record<string, unknown>, failed: string[] = []) {
       GET_OBJECTIVES_API_URL: '/objectives',
       GET_KEY_RESULTS_API_URL: '/key-results'
     },
-    fetch: async (url: string) => ({
-      ok: !failed.includes(url),
-      status: 500,
-      json: async () => url in data ? data[url] : []
-    }),
+    fetch,
     document: {
       getElementById: (id: string) => elements[id],
       createElement: () => new Element()
     }
   });
-  return { elements, errors };
+  return { elements, errors, alert, fetch };
 }
 
 beforeEach(() => {
@@ -98,18 +108,58 @@ test('reports invalid event dates instead of displaying a misleading count', asy
   expect(elements['champion-count-year'].textContent).toBe('Unable to load.');
 });
 
-test('counts distinct champions on events held this year, including today but not future events', async () => {
+test('counts events and distinct champions within the past year, including today', async () => {
   const { elements } = await load({
     '/events': [
       { Date: '2026-01-02', People: ['a', 'b', 'c'] },
       { Date: '2026-10-16', People: ['a', 'd'] },
       { Date: '2026-04-01' },
       { Date: '2025-12-30', People: ['old'] },
+      { Date: '2025-10-16', People: ['start'] },
+      { Date: '2025-10-15', People: ['too-old'] },
       { Date: '2026-10-17', People: ['future'] }
     ]
   });
-  expect(elements['champion-count-year'].textContent).toBe('4');
-  expect(elements['event-count-year'].textContent).toBe('4');
+  expect(elements['champion-count-year'].textContent).toBe('6');
+  expect(elements['event-count-year'].textContent).toBe('5');
+});
+
+test('initializes the date range from one year ago through today', async () => {
+  const { elements } = await load({});
+  expect(elements['event-start-date'].value).toBe('2025-10-16');
+  expect(elements['event-end-date'].value).toBe('2026-10-16');
+});
+
+test('uses February 28 in the previous year when today is leap day', async () => {
+  jest.setSystemTime(new Date(2028, 1, 29, 12));
+  const { elements } = await load({});
+  expect(elements['event-start-date'].value).toBe('2027-02-28');
+  expect(elements['event-end-date'].value).toBe('2028-02-29');
+});
+
+test('applies the selected date range to event and champion counts', async () => {
+  const { elements } = await load({
+    '/events': [
+      { Date: '2026-01-02', People: ['a'] },
+      { Date: '2026-04-01', People: ['b', 'c'] }
+    ]
+  });
+  elements['event-start-date'].value = '2026-04-01';
+  elements['event-end-date'].value = '2026-04-30';
+  elements['apply-date-range'].click();
+  await jest.advanceTimersByTimeAsync(0);
+  expect(elements['event-count-year'].textContent).toBe('1');
+  expect(elements['champion-count-year'].textContent).toBe('2');
+});
+
+test('does not reload counts for an invalid date range', async () => {
+  const { elements, alert, fetch } = await load({});
+  fetch.mockClear();
+  elements['event-start-date'].value = '2026-05-01';
+  elements['event-end-date'].value = '2026-04-01';
+  elements['apply-date-range'].click();
+  expect(alert).toHaveBeenCalledWith('Choose a valid date range.');
+  expect(fetch).not.toHaveBeenCalled();
 });
 
 test.each([
