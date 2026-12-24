@@ -14,11 +14,11 @@ import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 
 // import * as sqs from 'aws-cdk-lib/aws-sqs';
 
-export class HelloWorldStack extends cdk.Stack {
+export class BBCOutreachHub extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    const helloWorldBucket = new s3.Bucket(this, 'HelloWorldBucket', {
+    const outreachHubBucket = new s3.Bucket(this, 'OutreachHubBucket', {
       websiteIndexDocument: 'index.html',
       blockPublicAccess: new s3.BlockPublicAccess({
         blockPublicAcls: false,
@@ -31,9 +31,9 @@ export class HelloWorldStack extends cdk.Stack {
       autoDeleteObjects: true,
     });
     
-    helloWorldBucket.addToResourcePolicy(new iam.PolicyStatement({
+    outreachHubBucket.addToResourcePolicy(new iam.PolicyStatement({
     actions: ['s3:GetObject'],
-    resources: [`${helloWorldBucket.bucketArn}/*`],
+    resources: [`${outreachHubBucket.bucketArn}/*`],
     principals: [new iam.AnyPrincipal()],
     effect: iam.Effect.ALLOW,
   }));
@@ -273,12 +273,12 @@ export class HelloWorldStack extends cdk.Stack {
     new cdk.CfnOutput(this, 'SetKeyResultsApiUrl', { value: setKeyResultsApi.url });
 
     // Single deployment for site assets + generated config so prune doesn't delete either.
-    new s3deploy.BucketDeployment(this, 'DeployHelloWorld', {
+    new s3deploy.BucketDeployment(this, 'DeployOutreachHub', {
       sources: [
       s3deploy.Source.asset(path.join(__dirname, '../outreach-hub')),
       s3deploy.Source.data('config.js', `window.OUTREACH_API_URL = ${JSON.stringify(outreachEventsApi.url)};\nwindow.EVENT_RESOURCES_API_URL = ${JSON.stringify(eventResourcesApi.url)};\nwindow.UPLOAD_RESOURCE_API_URL = ${JSON.stringify(addEventResourceApi.url)};\nwindow.OUTREACH_CHAMPIONS_API_URL = ${JSON.stringify(outreachChampionsApi.url)};\nwindow.ADD_OUTREACH_EVENT_API_URL = ${JSON.stringify(addOutreachEventApi.url)};\nwindow.REMOVE_OUTREACH_EVENT_API_URL = ${JSON.stringify(removeOutreachEventApi.url)};\nwindow.UPDATE_OUTREACH_EVENT_API_URL = ${JSON.stringify(updateOutreachEventApi.url)};\nwindow.UPDATE_OUTREACH_CHAMPION_API_URL = ${JSON.stringify(updateOutreachChampionApi.url)};\nwindow.ADD_OUTREACH_CHAMPION_API_URL = ${JSON.stringify(addOutreachChampionApi.url)};\nwindow.GET_OBJECTIVES_API_URL = ${JSON.stringify(getObjectivesApi.url)};\nwindow.GET_KEY_RESULTS_API_URL = ${JSON.stringify(getKeyResultsApi.url)};\nwindow.SET_KEY_RESULTS_API_URL = ${JSON.stringify(setKeyResultsApi.url)};`),
       ],
-      destinationBucket: helloWorldBucket,
+      destinationBucket: outreachHubBucket,
     });
   }
 

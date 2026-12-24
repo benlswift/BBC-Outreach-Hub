@@ -1,5 +1,5 @@
 {
-  "app": "npx tsc && npx tsx bin/hello_world.ts",
+  "app": "npx tsc && npx tsx bin/bbc_outreach_hub.ts",
   "watch": {
     "include": [
       "**"

@@ -1,13 +1,13 @@
 // import * as cdk from 'aws-cdk-lib/core';
 // import { Template } from 'aws-cdk-lib/assertions';
-// import * as HelloWorld from '../lib/hello_world-stack';
+// import { BBCOutreachHub } from '../lib/BBC-Outreach-Hub';
 
 // example test. To run these tests, uncomment this file along with the
-// example resource in lib/hello_world-stack.ts
+// example resource in lib/BBC-Outreach-Hub.ts
 test('SQS Queue Created', () => {
 //   const app = new cdk.App();
 //     // WHEN
-//   const stack = new HelloWorld.HelloWorldStack(app, 'MyTestStack');
+//   const stack = new BBCOutreachHub(app, 'MyTestStack');
 //     // THEN
 //   const template = Template.fromStack(stack);
 

@@ -1,5 +1,5 @@
 {
-  "name": "hello_world",
+  "name": "bbc_outreach_hub",
   "version": "0.1.0",
   "scripts": {
     "local": "python3 local_server.py",
